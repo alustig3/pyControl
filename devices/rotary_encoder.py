@@ -112,7 +112,9 @@ class Rotary_encoder(Analog_input):
         self.pin_b = pyb.Pin(pin_b, pyb.Pin.AF_PP, pull=pyb.Pin.PULL_NONE, af=af_b)
         self.counter_modulus = 0x10000
         self.counter_half_modulus = self.counter_modulus // 2
-        self.enc_timer = pyb.Timer(timer, prescaler=1, period=self.counter_modulus - 1)
+        # The timer counts every edge (prescaler=0) and read_sample() halves the count. Halving it
+        # with prescaler=1 ignores direction, so an encoder trembling across one edge appears to turn.
+        self.enc_timer = pyb.Timer(timer, prescaler=0, period=self.counter_modulus - 1)
         self.enc_channel = self.enc_timer.channel(1, pyb.Timer.ENC_AB)
         self.position = 0
         self.velocity = 0
@@ -139,6 +141,10 @@ class Rotary_encoder(Analog_input):
             counter_change -= self.counter_modulus
         elif counter_change < -self.counter_half_modulus:  # Forward counter rollover.
             counter_change += self.counter_modulus
+        # Two edges make one count. Carry an odd edge over to the next sample.
+        edges = self.odd_edge + counter_change
+        self.odd_edge = edges & 1
+        counter_change = edges >> 1
         if self.reverse:
             counter_change = -counter_change
         self.position += counter_change
@@ -151,4 +157,5 @@ class Rotary_encoder(Analog_input):
     def _run_start(self):
         # Start sampling analog input values.
         self.counter_value = self.enc_timer.counter()
+        self.odd_edge = 0
         Analog_input._run_start(self)
