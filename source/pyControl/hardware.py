@@ -1,4 +1,5 @@
 import pyb
+import stm
 from array import array
 from . import timer
 from . import framework as fw
@@ -51,6 +52,12 @@ available_timers = [2, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14]
 # Reserved timers; 1: framework clock, 4: audio write_timed, 6: DAC write_timed.
 
 claimed_timers = {}  # {timer: owner} for timers reserved with claim_timer().
+
+# MicroPython leaves a timer that has counted a rotary encoder in encoder mode, even
+# after a soft reset. It then counts pin edges, not time, so a device given that timer
+# by a later task would never run. Return the encoder-capable timers to normal mode.
+for _timer in (2, 3, 4, 5, 8):
+    stm.mem32[getattr(stm, "TIM{}".format(_timer)) + stm.TIM_SMCR] = 0
 
 initialised = False  # Set to True once hardware has been intiialised.
 
