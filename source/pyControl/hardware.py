@@ -48,8 +48,8 @@ IO_dict = {}  # Dictionary {ID: IO_object} containing all hardware inputs and ou
 # before constructing timer-backed devices. Devices that need any timer pop()
 # from the end; devices that need a specific timer (e.g. a rotary encoder wired
 # to its channels) use claim_timer(), so encoder-capable timers go first.
-available_timers = [2, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14]
-# Reserved timers; 1: framework clock, 4: audio write_timed, 6: DAC write_timed.
+available_timers = [2, 4, 3, 5, 8, 9, 10, 11, 12, 13, 14]
+# Reserved timers; 1: framework clock, 6: DAC write_timed, 7: audio write_timed.
 
 claimed_timers = {}  # {timer: owner} for timers reserved with claim_timer().
 
